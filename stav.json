@@ -1,12 +1,17 @@
 {
   "vyber": {
-    "Pro každého": null,
-    "Pro zkušenější": null
+    "Pro každého": {
+      "banka_url": "https://www.prodiscgolf.cz/star-fox",
+      "varianta_id": "137034",
+      "nazev": "Innova Star Fox 176g Bílá",
+      "url": "https://www.prodiscgolf.cz/star-fox/137034"
+    },
+    "Pro zkušenější": {
+      "banka_url": "https://www.prodiscgolf.cz/project-lab-coat-neutron-crave",
+      "varianta_id": "138455",
+      "nazev": "Axiom Discs Project Lab Coat Neutron Crave 158g Oranžová/Růžová",
+      "url": "https://www.prodiscgolf.cz/project-lab-coat-neutron-crave/138455"
+    }
   },
-  "varovani": [
-    "Odkaz v bance nenalezen ve feedu e-shopu: https://www.prodiscgolf.cz/project-lab-coat-neutron-crave | Axiom Discs Neutron Crave",
-    "Odkaz v bance nenalezen ve feedu e-shopu: https://www.prodiscgolf.cz/star-fox | Innova Star Fox",
-    "V oddílu „Pro každého“ není skladem žádný disk, lišta ho vynechá.",
-    "V oddílu „Pro zkušenější“ není skladem žádný disk, lišta ho vynechá."
-  ]
+  "varovani": []
 }
