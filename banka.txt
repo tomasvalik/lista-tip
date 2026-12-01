@@ -5,12 +5,15 @@
 # - Chceš disk vyměnit? Přesuň jeho odkaz na začátek oddílu.
 # - Když první disk dojde, vezme se automaticky další skladem a přijde ti mail.
 # - Odkaz vkládej na stránku produktu na e-shopu, např. https://www.prodiscgolf.cz/star-fox
+# - Vlastní název disku napiš za svislítko: https://www.prodiscgolf.cz/star-fox | Innova Star Fox
+#   Bez něj se vezme název z e-shopu bez váhy a barvy.
 # - Řádky začínající # se ignorují. Disk můžeš dočasně vypnout tím, že před odkaz dáš #.
 
 Nadpis: Tip od nás
+Tlačítko: Ten chci
 
 [Pro každého]
-https://www.prodiscgolf.cz/star-fox
+https://www.prodiscgolf.cz/star-fox | Innova Star Fox
 
 [Pro zkušenější]
-https://www.prodiscgolf.cz/project-lab-coat-neutron-crave
+https://www.prodiscgolf.cz/project-lab-coat-neutron-crave | Axiom Discs Neutron Crave
