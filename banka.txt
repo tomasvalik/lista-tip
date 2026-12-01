@@ -15,8 +15,8 @@ Nadpis: Tipy od nás
 Rotace: ano
 
 [Pro každého]
-https://www.prodiscgolf.cz/neo-origin
 https://www.prodiscgolf.cz/star-mako3
+https://www.prodiscgolf.cz/neo-origin
 https://www.prodiscgolf.cz/champion-mako3
 https://www.prodiscgolf.cz/hdgt-lux-origin
 https://www.prodiscgolf.cz/project-lab-coat-neutron-reactor | Neutron Reactor
