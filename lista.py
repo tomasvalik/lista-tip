@@ -24,21 +24,28 @@ UA = "Mozilla/5.0 (compatible; proDiscgolf-lista/1.0)"
 # ---------- banka ----------
 
 def nacti_banku(cesta):
-    nadpis = "Tip od nás"
+    nadpis, tlacitko = "Tip od nás", "Prohlédnout"
     oddily = []  # [(nazev, [url, ...])]
+    vlastni_nazvy = {}  # zakladni_url -> název z banky
     for radek in open(cesta, encoding="utf-8"):
         r = radek.strip()
         if not r or r.startswith("#"):
             continue
         if r.lower().startswith("nadpis:"):
             nadpis = r.split(":", 1)[1].strip() or nadpis
+        elif r.lower().startswith("tlačítko:") or r.lower().startswith("tlacitko:"):
+            tlacitko = r.split(":", 1)[1].strip() or tlacitko
         elif r.startswith("[") and r.endswith("]"):
             oddily.append((r[1:-1].strip(), []))
         elif r.startswith("http"):
+            url, _, vlastni = r.partition("|")
+            url = url.strip()
+            if vlastni.strip():
+                vlastni_nazvy[zakladni_url(url)] = vlastni.strip()
             if not oddily:
                 oddily.append(("Tip", []))
-            oddily[-1][1].append(r)
-    return nadpis, oddily
+            oddily[-1][1].append(url)
+    return nadpis, tlacitko, oddily, vlastni_nazvy
 
 
 def zakladni_url(url):
@@ -152,37 +159,49 @@ def cena_text(cena):
         return cena
 
 
-def bunka(stitek, d, sirka, padding):
+def zobrazovany_nazev(d, vlastni_nazvy):
+    if zakladni_url(d["banka_url"]) in vlastni_nazvy:
+        return vlastni_nazvy[zakladni_url(d["banka_url"])]
+    return rozdel_nazev(d["nazev"])[0]
+
+
+def lista_html(nadpis, tlacitko, vybrane, vlastni_nazvy):
+    """Jedna tabulka, každý údaj ve vlastním řádku. Řádek má výšku podle nejdelšího obsahu,
+    takže cena a tlačítko jsou u obou disků vždy ve stejné výšce, ať má název kolik chce řádků."""
     e = html.escape
-    hlavni, varianta = rozdel_nazev(d["nazev"])
-    sub = f'<br><span style="font-weight:normal;font-size:12px;color:#555555;">{e(varianta)}</span>' if varianta else ""
-    return (
-        f'<td width="{sirka}" valign="top" style="padding:{padding};text-align:center;">'
-        f'<p style="margin:0 0 8px 0;font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#14B35B;">{e(stitek)}</p>'
-        f'<a href="{e(d["url"])}" style="text-decoration:none;"><img src="{e(d["foto"])}" alt="{e(hlavni)}" width="200" '
-        f'style="display:block;width:100%;max-width:200px;height:auto;margin:0 auto;border:0;"></a>'
-        f'<p style="margin:12px 0 4px 0;font-size:14px;font-weight:bold;color:#000000;line-height:1.4;">{e(hlavni)}{sub}</p>'
-        f'<p style="margin:0 0 12px 0;font-size:14px;color:#004B41;font-weight:bold;">{e(cena_text(d["cena"]))}</p>'
-        f'<a href="{e(d["url"])}" style="display:inline-block;background-color:#14B35B;color:#FFFFFF;font-weight:bold;'
-        f'font-size:14px;text-decoration:none;padding:8px 18px;">Prohlédnout</a></td>'
-    )
-
-
-def lista_html(nadpis, vybrane):
     plne = [(n, d) for n, d in vybrane if d]
     if not plne:
         return ""
-    sirka = f"{100 // len(plne)}%"
-    bunky = []
-    for i, (n, d) in enumerate(plne):
+    pocet = len(plne)
+    sirka = f"{100 // pocet}%"
+
+    def pad(i, nahore, dole):
         vlevo = "35px" if i == 0 else "10px"
-        vpravo = "35px" if i == len(plne) - 1 else "10px"
-        bunky.append(bunka(n, d, sirka, f"10px {vpravo} 25px {vlevo}"))
+        vpravo = "35px" if i == pocet - 1 else "10px"
+        return f"padding:{nahore} {vpravo} {dole} {vlevo};text-align:center;"
+
+    def radek(fn, valign="top"):
+        return "<tr>" + "".join(
+            f'<td width="{sirka}" valign="{valign}" style="{fn(i, n, d)}</td>' for i, (n, d) in enumerate(plne)
+        ) + "</tr>"
+
+    stitky = radek(lambda i, n, d: pad(i, "10px", "8px") + '">'
+                   f'<span style="font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#14B35B;">{e(n)}</span>')
+    fotky = radek(lambda i, n, d: pad(i, "0", "0") + '">'
+                  f'<a href="{e(d["url"])}" style="text-decoration:none;"><img src="{e(d["foto"])}" alt="{e(zobrazovany_nazev(d, vlastni_nazvy))}" width="200" '
+                  'style="display:block;width:100%;max-width:200px;height:auto;margin:0 auto;border:0;"></a>', valign="middle")
+    nazvy = radek(lambda i, n, d: pad(i, "12px", "4px") + 'font-size:14px;font-weight:bold;color:#000000;line-height:1.4;">'
+                  f'{e(zobrazovany_nazev(d, vlastni_nazvy))}')
+    ceny = radek(lambda i, n, d: pad(i, "0", "12px") + 'font-size:14px;font-weight:bold;color:#004B41;">'
+                 f'{e(cena_text(d["cena"]))}', valign="bottom")
+    tlacitka = radek(lambda i, n, d: pad(i, "0", "25px") + '">'
+                     f'<a href="{e(d["url"])}" style="display:inline-block;background-color:#14B35B;color:#FFFFFF;font-weight:bold;'
+                     f'font-size:14px;text-decoration:none;padding:8px 18px;">{e(tlacitko)}</a>')
     return (
         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" '
         'style="background-color:#FFFFFF;font-family:Montserrat, Helvetica, Arial, sans-serif;">'
-        f'<tr><td colspan="{len(plne)}" style="padding:20px 35px 10px 35px;font-size:17px;font-weight:bold;color:#004B41;">'
-        f"{html.escape(nadpis)}</td></tr><tr>{''.join(bunky)}</tr></table>"
+        f'<tr><td colspan="{pocet}" style="padding:20px 35px 10px 35px;font-size:17px;font-weight:bold;color:#004B41;">'
+        f"{e(nadpis)}</td></tr>{stitky}{fotky}{nazvy}{ceny}{tlacitka}</table>"
     )
 
 
@@ -217,7 +236,7 @@ def main():
     ap.add_argument("--feed", help="lokální heureka XML místo stahování")
     args = ap.parse_args()
 
-    nadpis, oddily = nacti_banku(BANKA)
+    nadpis, tlacitko, oddily, vlastni_nazvy = nacti_banku(BANKA)
     predchozi = json.load(open(STAV, encoding="utf-8")) if os.path.exists(STAV) else {}
     produkty = nacti_feed(stahni_feed(args.feed))
     print(f"Feed: {len(produkty)} produktů")
@@ -242,7 +261,7 @@ def main():
     for v in varovani:
         print("VAROVÁNÍ:", v)
 
-    open(VYSTUP, "w", encoding="utf-8").write(feed_xml(lista_html(nadpis, vybrane)))
+    open(VYSTUP, "w", encoding="utf-8").write(feed_xml(lista_html(nadpis, tlacitko, vybrane, vlastni_nazvy)))
 
     nove_varovani = sorted(set(varovani) - set(predchozi.get("varovani", [])))
     if zmeny or nove_varovani:
