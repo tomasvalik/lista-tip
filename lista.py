@@ -50,6 +50,45 @@ def nacti_banku(cesta):
     return nadpis, podnadpis, tlacitko, oddily, vlastni_nazvy
 
 
+def rotuj_banku(cesta, predchozi):
+    """V každém oddílu přesune disk, který byl naposledy v liště, na konec oddílu.
+    Komentáře a ostatní řádky zůstanou, jak jsou. Vrací True, když se něco změnilo."""
+    radky = open(cesta, encoding="utf-8").read().split("\n")
+    vyber = predchozi.get("vyber", {})
+    zmena = False
+    oddil, bloky = None, {}  # oddíl -> indexy řádků s odkazy
+    for i, r in enumerate(radky):
+        t = r.strip()
+        if t.startswith("[") and t.endswith("]"):
+            oddil = t[1:-1].strip()
+            bloky.setdefault(oddil, [])
+        elif t.startswith("http") and oddil is not None:
+            bloky[oddil].append(i)
+    for oddil, idx in bloky.items():
+        if len(idx) < 2:
+            continue
+        aktivni = (vyber.get(oddil) or {}).get("banka_url")
+        kde = next((i for i in idx if aktivni and zakladni_url(radky[i].split("|")[0]) == zakladni_url(aktivni)), idx[0])
+        hodnoty = [radky[i] for i in idx]
+        presun = radky[kde]
+        hodnoty.remove(presun)
+        hodnoty.append(presun)
+        for i, h in zip(idx, hodnoty):
+            if radky[i] != h:
+                radky[i] = h
+                zmena = True
+    if zmena:
+        open(cesta, "w", encoding="utf-8").write("\n".join(radky))
+    return zmena
+
+
+def rotace_zapnuta(cesta):
+    for r in open(cesta, encoding="utf-8"):
+        if r.strip().lower().startswith("rotace:"):
+            return r.split(":", 1)[1].strip().lower() not in ("ne", "vypnuto", "off", "0")
+    return True
+
+
 def zakladni_url(url):
     """https://www.prodiscgolf.cz/star-fox/137034?x=1 -> prodiscgolf.cz/star-fox"""
     u = url.strip().split("#")[0].split("?")[0].rstrip("/").lower()
@@ -173,36 +212,42 @@ def zobrazovany_nazev(d, vlastni_nazvy):
 
 
 def lista_html(nadpis, podnadpis, vybrane, vlastni_nazvy):
-    """Nízká lišta ve třech sloupcích (i na mobilu): vlevo nadpis, vpravo disky s názvem a cenou.
-    Fotky disků jsou čtvercové a stejně velké, takže názvy pod nimi začínají vždy ve stejné výšce."""
+    """Varianta B: tenká linka, nadpis a dvě nízké karty vedle sebe (fotka vlevo, štítek, název a cena vpravo).
+    Na mobilu se karty samy přeskládají pod sebe (bez media queries). Outlook dostane pevnou tabulku."""
     e = html.escape
+    F = "font-family:Montserrat, Helvetica, Arial, sans-serif;"
     plne = [(n, d) for n, d in vybrane if d]
     if not plne:
         return ""
-    sirka_disku = 64 // len(plne)
-    text = (
-        '<td width="36%" valign="middle" style="width:36%;padding:0 10px 0 0;text-align:left;">'
-        f'<p style="margin:0;font-family:Montserrat, Helvetica, Arial, sans-serif;font-size:19px;font-weight:bold;color:#004B41;line-height:1.25;">{e(nadpis)}</p>'
-        + (f'<p style="margin:8px 0 0 0;font-family:Montserrat, Helvetica, Arial, sans-serif;font-size:13px;color:#555555;line-height:1.4;">{e(podnadpis)}</p>' if podnadpis else "")
-        + "</td>"
-    )
-    disky = []
-    for i, (n, d) in enumerate(plne):
+    karty = []
+    for n, d in plne:
         nazev = zobrazovany_nazev(d, vlastni_nazvy)
-        disky.append(
-            f'<td width="{sirka_disku}%" valign="top" style="width:{sirka_disku}%;padding:0 5px;text-align:center;">'
-            f'<a href="{e(d["url"])}" style="text-decoration:none;"><img src="{e(d["foto"])}" alt="{e(nazev)}" width="120" '
-            'style="display:block;width:100%;max-width:120px;height:auto;margin:0 auto;border:0;"></a>'
-            f'<p style="margin:10px 0 0 0;font-family:Montserrat, Helvetica, Arial, sans-serif;font-size:14px;font-weight:bold;line-height:1.3;">'
-            f'<a href="{e(d["url"])}" style="color:#1A1A1A;text-decoration:none;">{e(nazev)}</a></p>'
-            f'<p style="margin:3px 0 0 0;font-family:Montserrat, Helvetica, Arial, sans-serif;font-size:14px;font-weight:normal;color:#333333;">'
-            f'{e(cena_text(d["cena"]))}</p></td>'
+        url = e(d["url"])
+        karty.append(
+            '<div style="display:inline-block;vertical-align:middle;width:100%;max-width:265px;padding:6px 0;">'
+            '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
+            f'<td width="80" valign="middle" style="width:80px;"><a href="{url}" style="text-decoration:none;">'
+            f'<img src="{e(d["foto"])}" alt="{e(nazev)}" width="80" style="display:block;width:80px;height:auto;border:0;"></a></td>'
+            '<td valign="middle" style="padding:0 10px 0 12px;text-align:left;">'
+            f'<p style="margin:0 0 4px 0;{F}font-size:10px;font-weight:bold;letter-spacing:1.2px;text-transform:uppercase;color:#14B35B;">{e(n)}</p>'
+            f'<p style="margin:0;{F}font-size:14px;font-weight:bold;line-height:1.3;"><a href="{url}" style="color:#1A1A1A;text-decoration:none;">{e(nazev)}</a></p>'
+            f'<p style="margin:2px 0 0 0;{F}font-size:14px;font-weight:normal;color:#444444;">{e(cena_text(d["cena"]))}</p>'
+            "</td></tr></table></div>"
         )
+    mso_mezi = '<!--[if mso]></td><td width="265" valign="middle"><![endif]-->'
+    podnadpis_html = (
+        f'<p style="margin:4px 0 0 0;{F}font-size:13px;font-weight:normal;color:#555555;">{e(podnadpis)}</p>' if podnadpis else ""
+    )
     return (
         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FFFFFF;">'
-        '<tr><td style="padding:24px 35px;">'
-        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="table-layout:fixed;">'
-        f"<tr>{text}{''.join(disky)}</tr></table></td></tr></table>"
+        '<tr><td style="padding:10px 35px 20px 35px;">'
+        '<div style="border-top:1px solid #E6E6E6;padding-top:18px;margin-bottom:6px;">'
+        f'<p style="margin:0;{F}font-size:15px;font-weight:bold;color:#004B41;">{e(nadpis)}</p>{podnadpis_html}</div>'
+        '<div style="font-size:0;">'
+        '<!--[if mso]><table role="presentation" width="530" cellpadding="0" cellspacing="0" border="0"><tr><td width="265" valign="middle"><![endif]-->'
+        + mso_mezi.join(karty)
+        + "<!--[if mso]></td></tr></table><![endif]-->"
+        "</div></td></tr></table>"
     )
 
 
@@ -235,10 +280,13 @@ def zalozit_issue(nadpis, telo):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--feed", help="lokální heureka XML místo stahování")
+    ap.add_argument("--rotace", action="store_true", help="posunout pořadí disků v bance (úterní běh)")
     args = ap.parse_args()
 
-    nadpis, podnadpis, tlacitko, oddily, vlastni_nazvy = nacti_banku(BANKA)
     predchozi = json.load(open(STAV, encoding="utf-8")) if os.path.exists(STAV) else {}
+    if args.rotace and rotace_zapnuta(BANKA):
+        print("Rotace:", "pořadí posunuto" if rotuj_banku(BANKA, predchozi) else "nic k posunutí")
+    nadpis, podnadpis, tlacitko, oddily, vlastni_nazvy = nacti_banku(BANKA)
     produkty = nacti_feed(stahni_feed(args.feed))
     print(f"Feed: {len(produkty)} produktů")
 
