@@ -5,7 +5,7 @@
 # - Chceš disk vyměnit? Přesuň jeho odkaz na začátek oddílu.
 # - Když první disk dojde, vezme se automaticky další skladem a přijde ti mail.
 # - Odkaz vkládej na stránku produktu na e-shopu, např. https://www.prodiscgolf.cz/star-fox
-# - Vlastní název disku napiš za svislítko: https://www.prodiscgolf.cz/star-fox | Innova Star Fox
+# - Vlastní název disku napiš za svislítko: https://www.prodiscgolf.cz/star-fox | Star Fox
 #   Bez něj se vezme název z e-shopu bez váhy a barvy.
 # - Řádky začínající # se ignorují. Disk můžeš dočasně vypnout tím, že před odkaz dáš #.
 
@@ -17,27 +17,27 @@ https://www.prodiscgolf.cz/neo-origin
 https://www.prodiscgolf.cz/star-mako3
 https://www.prodiscgolf.cz/champion-mako3
 https://www.prodiscgolf.cz/hdgt-lux-origin
-https://www.prodiscgolf.cz/project-lab-coat-neutron-reactor | MVP Discs Neutron Reactor
-https://www.prodiscgolf.cz/project-lab-coat-neutron-hex | Axiom Discs Neutron Hex
+https://www.prodiscgolf.cz/project-lab-coat-neutron-reactor | Neutron Reactor
+https://www.prodiscgolf.cz/project-lab-coat-neutron-hex | Neutron Hex
 https://www.prodiscgolf.cz/star-fox
 https://www.prodiscgolf.cz/c-line-md1
 https://www.prodiscgolf.cz/k1-svea
-https://www.prodiscgolf.cz/project-lab-coat-fission-signal | MVP Discs Fission Signal
+https://www.prodiscgolf.cz/project-lab-coat-fission-signal | Fission Signal
 https://www.prodiscgolf.cz/gold-diamond
 https://www.prodiscgolf.cz/opto-diamond
 https://www.prodiscgolf.cz/paige-pierce-esp-passion
-https://www.prodiscgolf.cz/project-lab-coat-neutron-crave | Axiom Discs Neutron Crave
+https://www.prodiscgolf.cz/project-lab-coat-neutron-crave | Neutron Crave
 
 
 [Pro zkušenější]
-https://www.prodiscgolf.cz/simon-lizotte-halloween-2026-eclipse-proton-20-aspect | Axiom Discs Simon Lizotte Halloween Eclipse Proton 2.0 Aspect
-https://www.prodiscgolf.cz/gannon-buhr-2026-premier-q-line-cloud-breaker | Discmania Gannon Buhr Q-line Cloud Breaker
-https://www.prodiscgolf.cz/calvin-heimburg-usdgc-2026-duo-destroyer 
+https://www.prodiscgolf.cz/simon-lizotte-halloween-2026-eclipse-proton-20-aspect | Simon Lizotte Eclipse Proton 2.0 Aspect
+https://www.prodiscgolf.cz/gannon-buhr-2026-premier-q-line-cloud-breaker | Gannon Buhr Q-line Cloud Breaker
+https://www.prodiscgolf.cz/calvin-heimburg-usdgc-2026-duo-destroyer | Calvin Heimburg Duo Destroyer
 https://www.prodiscgolf.cz/peacekeeper-horizon-c-line-fd2
-https://www.prodiscgolf.cz/eveliina-salonen-worlds-2026-duo-destroyer
-https://www.prodiscgolf.cz/rainers-balodis-worlds-2026-duo-teebird
+https://www.prodiscgolf.cz/eveliina-salonen-worlds-2026-duo-destroyer | Eveliina Salonen Duo Destroyer
+https://www.prodiscgolf.cz/rainers-balodis-worlds-2026-duo-teebird | Rainers Balodis Duo Teebird
 https://www.prodiscgolf.cz/special-edition-neutron-control
-https://www.prodiscgolf.cz/project-lab-coat-neutron-bokeh | Axiom Discs Neutron Bokeh
-https://www.prodiscgolf.cz/ricky-wysocki-2026-special-blend-hallux | Discraft Ricky Wysocki Special Blend Hallux
-https://www.prodiscgolf.cz/ezra-aderhold-2026-special-blend-nuke | Discraft Ezra Aderhold Special Blend Nuke
-https://www.prodiscgolf.cz/european-open-2026-prototype-swirl-s-line-dd4 | Discmania European Open Prototype Swirl S-line DD4
+https://www.prodiscgolf.cz/project-lab-coat-neutron-bokeh | Neutron Bokeh
+https://www.prodiscgolf.cz/ricky-wysocki-2026-special-blend-hallux | Ricky Wysocki Special Blend Hallux
+https://www.prodiscgolf.cz/ezra-aderhold-2026-special-blend-nuke | Ezra Aderhold Special Blend Nuke
+https://www.prodiscgolf.cz/european-open-2026-prototype-swirl-s-line-dd4 | Prototype Swirl S-line DD4
