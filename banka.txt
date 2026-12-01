@@ -1,0 +1,16 @@
+# Banka disků pro lištu "Tip od nás" v e-mailech
+#
+# Jak to funguje:
+# - Do mailu jde vždy PRVNÍ disk skladem z každého oddílu.
+# - Chceš disk vyměnit? Přesuň jeho odkaz na začátek oddílu.
+# - Když první disk dojde, vezme se automaticky další skladem a přijde ti mail.
+# - Odkaz vkládej na stránku produktu na e-shopu, např. https://www.prodiscgolf.cz/star-fox
+# - Řádky začínající # se ignorují. Disk můžeš dočasně vypnout tím, že před odkaz dáš #.
+
+Nadpis: Tip od nás
+
+[Pro každého]
+https://www.prodiscgolf.cz/star-fox
+
+[Pro zkušenější]
+https://www.prodiscgolf.cz/project-lab-coat-neutron-crave
