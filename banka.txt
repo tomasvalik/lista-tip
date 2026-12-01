@@ -1,16 +1,18 @@
-# Banka disků pro lištu "Tip od nás" v e-mailech
+# Banka disků pro lištu "Tipy od nás" v e-mailech
 #
 # Jak to funguje:
 # - Do mailu jde vždy PRVNÍ disk skladem z každého oddílu.
 # - Chceš disk vyměnit? Přesuň jeho odkaz na začátek oddílu.
-# - Když první disk dojde, vezme se automaticky další skladem a přijde ti mail.
+# - Když disk dojde, vezme se automaticky další skladem a přijde ti mail.
+# - Každé úterý ráno se pořadí samo posune: disk, který byl v liště, jde na konec oddílu.
+#   Vypneš to tak, že níže napíšeš "Rotace: ne".
 # - Odkaz vkládej na stránku produktu na e-shopu, např. https://www.prodiscgolf.cz/star-fox
-# - Vlastní název disku napiš za svislítko: https://www.prodiscgolf.cz/star-fox | Star Fox
-#   Bez něj se vezme název z e-shopu bez váhy a barvy.
+# - Vlastní název (bez značky) napiš za svislítko: https://www.prodiscgolf.cz/star-fox | Star Fox
+#   Bez něj se vezme název z e-shopu bez značky, váhy a barvy.
 # - Řádky začínající # se ignorují. Disk můžeš dočasně vypnout tím, že před odkaz dáš #.
 
-Nadpis: Tip od nás
-Tlačítko: Ten chci
+Nadpis: Tipy od nás
+Rotace: ano
 
 [Pro každého]
 https://www.prodiscgolf.cz/neo-origin
