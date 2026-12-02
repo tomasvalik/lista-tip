@@ -1,0 +1,12 @@
+# Banka disků pro lištu v mailu Z3b (Něžný discgolf)
+#
+# - Do mailu jdou PRVNÍ DVA disky z tohoto seznamu, které jsou skladem.
+# - Když některý dojde, vezme se další skladem a přijde ti mail.
+# - Pořadí se nerotuje. Chceš disk v mailu? Dej ho nahoru.
+# - Vlastní název (bez značky) napiš za svislítko: https://www.prodiscgolf.cz/star-fox | Star Fox
+# - Řádky začínající # se ignorují.
+
+Nadpis: Eliščiny tipy
+
+https://www.prodiscgolf.cz/sem-vloz-prvni-disk
+https://www.prodiscgolf.cz/sem-vloz-druhy-disk
