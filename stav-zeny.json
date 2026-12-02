@@ -1,11 +1,17 @@
 {
   "vyber": {
-    "#1": null,
-    "#2": null
+    "#1": {
+      "banka_url": "https://www.prodiscgolf.cz/star-valkyrie",
+      "varianta_id": "138242",
+      "nazev": "Innova Star Valkyrie 148g Bílá",
+      "url": "https://www.prodiscgolf.cz/star-valkyrie/138242"
+    },
+    "#2": {
+      "banka_url": "https://www.prodiscgolf.cz/opto-air-diamond",
+      "varianta_id": "136635",
+      "nazev": "Latitude 64° Opto Air Diamond 147g Oranžová",
+      "url": "https://www.prodiscgolf.cz/opto-air-diamond/136635"
+    }
   },
-  "varovani": [
-    "Odkaz v bance nenalezen ve feedu e-shopu: https://www.prodiscgolf.cz/sem-vloz-druhy-disk",
-    "Odkaz v bance nenalezen ve feedu e-shopu: https://www.prodiscgolf.cz/sem-vloz-prvni-disk",
-    "V bance není skladem dost disků, lišta jich ukáže méně."
-  ]
+  "varovani": []
 }
