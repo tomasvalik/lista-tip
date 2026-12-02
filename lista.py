@@ -45,7 +45,7 @@ def nacti_banku(cesta):
             if vlastni.strip():
                 vlastni_nazvy[zakladni_url(url)] = vlastni.strip()
             if not oddily:
-                oddily.append(("Tip", []))
+                oddily.append(("", []))  # odkazy bez oddílu = jeden společný výběr
             oddily[-1][1].append(url)
     return nadpis, podnadpis, tlacitko, oddily, vlastni_nazvy
 
@@ -164,8 +164,15 @@ def vyber(oddily, produkty, predchozi):
             if zakladni_url(u) not in produkty:
                 varovani.append(f"Odkaz v bance nenalezen ve feedu e-shopu: {u}")
     for nazev, urls in oddily:
-        zvoleny = None
+        # Oddíl se jménem = jeden disk se štítkem. Odkazy bez oddílu = dva disky bez štítku.
+        pocet = 1 if nazev else 2
+        klice = [nazev] if nazev else [f"#{k + 1}" for k in range(pocet)]
+        zvolene = []
         for u in urls:
+            if len(zvolene) == pocet:
+                break
+            if any(zakladni_url(z["banka_url"]) == zakladni_url(u) for z in zvolene):
+                continue
             varianty = produkty.get(zakladni_url(u))
             if not varianty:
                 continue
@@ -173,13 +180,14 @@ def vyber(oddily, produkty, predchozi):
             if not skladem:
                 continue
             # když minule šla konkrétní varianta a je pořád skladem, nech ji (fotka se zbytečně nemění)
-            minula = (predchozi.get("vyber", {}).get(nazev) or {}).get("varianta_id")
-            v = next((x for x in skladem if x["id"] == minula), skladem[0])
-            zvoleny = {"banka_url": u, "varianta_id": v["id"], **v}
-            break
-        if zvoleny is None and urls:
-            varovani.append(f"V oddílu „{nazev}“ není skladem žádný disk, lišta ho vynechá.")
-        vysledek.append((nazev, zvoleny))
+            minule = [(predchozi.get("vyber", {}).get(k) or {}).get("varianta_id") for k in klice]
+            v = next((x for x in skladem if x["id"] in minule), skladem[0])
+            zvolene.append({"banka_url": u, "varianta_id": v["id"], **v})
+        if len(zvolene) < pocet and urls:
+            kde = f"oddílu „{nazev}“" if nazev else "bance"
+            varovani.append(f"V {kde} není skladem dost disků, lišta jich ukáže méně.")
+        for i, k in enumerate(klice):
+            vysledek.append((k, zvolene[i] if i < len(zvolene) else None))
     return vysledek, varovani
 
 
@@ -229,7 +237,8 @@ def lista_html(nadpis, podnadpis, vybrane, vlastni_nazvy):
             f'<td width="80" valign="middle" style="width:80px;"><a href="{url}" style="text-decoration:none;">'
             f'<img src="{e(d["foto"])}" alt="{e(nazev)}" width="80" style="display:block;width:80px;height:auto;border:0;"></a></td>'
             '<td valign="middle" style="padding:0 10px 0 12px;text-align:left;">'
-            f'<p style="margin:0 0 4px 0;{F}font-size:10px;font-weight:bold;letter-spacing:1.2px;text-transform:uppercase;color:#14B35B;">{e(n)}</p>'
+            + (f'<p style="margin:0 0 4px 0;{F}font-size:10px;font-weight:bold;letter-spacing:1.2px;text-transform:uppercase;color:#14B35B;">{e(n)}</p>' if not n.startswith("#") else "")
+            +
             f'<p style="margin:0;{F}font-size:14px;font-weight:bold;line-height:1.3;"><a href="{url}" style="color:#1A1A1A;text-decoration:none;">{e(nazev)}</a></p>'
             f'<p style="margin:2px 0 0 0;{F}font-size:14px;font-weight:normal;color:#444444;">{e(cena_text(d["cena"]))}</p>'
             "</td></tr></table></div>"
@@ -280,13 +289,16 @@ def zalozit_issue(nadpis, telo):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--feed", help="lokální heureka XML místo stahování")
+    ap.add_argument("--banka", default=BANKA, help="soubor s bankou disků")
+    ap.add_argument("--vystup", default=VYSTUP, help="kam uložit lištu pro Ecomail")
+    ap.add_argument("--stav", default=STAV, help="soubor se stavem posledního výběru")
     ap.add_argument("--rotace", action="store_true", help="posunout pořadí disků v bance (úterní běh)")
     args = ap.parse_args()
 
-    predchozi = json.load(open(STAV, encoding="utf-8")) if os.path.exists(STAV) else {}
-    if args.rotace and rotace_zapnuta(BANKA):
-        print("Rotace:", "pořadí posunuto" if rotuj_banku(BANKA, predchozi) else "nic k posunutí")
-    nadpis, podnadpis, tlacitko, oddily, vlastni_nazvy = nacti_banku(BANKA)
+    predchozi = json.load(open(args.stav, encoding="utf-8")) if os.path.exists(args.stav) else {}
+    if args.rotace and rotace_zapnuta(args.banka):
+        print("Rotace:", "pořadí posunuto" if rotuj_banku(args.banka, predchozi) else "nic k posunutí")
+    nadpis, podnadpis, tlacitko, oddily, vlastni_nazvy = nacti_banku(args.banka)
     produkty = nacti_feed(stahni_feed(args.feed))
     print(f"Feed: {len(produkty)} produktů")
 
@@ -302,15 +314,19 @@ def main():
         varianty = produkty.get(zakladni_url(m_url), [])
         v_bance = any(zakladni_url(u) == zakladni_url(m_url) for _, urls in oddily for u in urls)
         if v_bance and not any(v["skladem"] for v in varianty):
-            nahrada = f"nahrazen diskem {d['nazev']} ({d['banka_url']})" if d else "náhrada skladem není, oddíl se v liště nezobrazí"
-            zmeny.append(f"- **{nazev}:** došel {minule.get('nazev', m_url)}, {nahrada}.")
+            if nazev.startswith("#"):
+                ted = ", ".join(x["nazev"] for k, x in vybrane if k.startswith("#") and x) or "nic"
+                zmeny.append(f"- Došel {minule.get('nazev', m_url)}. V liště je teď: {ted}.")
+            else:
+                nahrada = f"nahrazen diskem {d['nazev']} ({d['banka_url']})" if d else "náhrada skladem není, oddíl se v liště nezobrazí"
+                zmeny.append(f"- **{nazev}:** došel {minule.get('nazev', m_url)}, {nahrada}.")
 
     for nazev, d in vybrane:
         print(f"{nazev}: {d['nazev'] + ' | ' + d['url'] if d else 'NIC SKLADEM'}")
     for v in varovani:
         print("VAROVÁNÍ:", v)
 
-    open(VYSTUP, "w", encoding="utf-8").write(feed_xml(lista_html(nadpis, podnadpis, vybrane, vlastni_nazvy)))
+    open(args.vystup, "w", encoding="utf-8").write(feed_xml(lista_html(nadpis, podnadpis, vybrane, vlastni_nazvy)))
 
     nove_varovani = sorted(set(varovani) - set(predchozi.get("varovani", [])))
     if zmeny or nove_varovani:
@@ -319,15 +335,15 @@ def main():
             telo += "Disk z lišty došel a skript ho vyměnil:\n\n" + "\n".join(zmeny) + "\n\n"
         if nove_varovani:
             telo += "Je potřeba se podívat do banky:\n\n" + "\n".join(f"- {v}" for v in nove_varovani) + "\n\n"
-        telo += "Banku upravíš v souboru banka.txt."
-        zalozit_issue("Lišta Tip od nás: " + ("došel disk" if zmeny else "kontrola banky"), telo)
+        telo += f"Banku upravíš v souboru {args.banka}."
+        zalozit_issue(f"Lišta ({args.banka}): " + ("došel disk" if zmeny else "kontrola banky"), telo)
 
     json.dump(
         {
             "vyber": {n: ({k: d[k] for k in ("banka_url", "varianta_id", "nazev", "url")} if d else None) for n, d in vybrane},
             "varovani": sorted(set(varovani)),
         },
-        open(STAV, "w", encoding="utf-8"),
+        open(args.stav, "w", encoding="utf-8"),
         ensure_ascii=False,
         indent=2,
     )
