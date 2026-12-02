@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - banka.txt
+      - banka-zeny.txt
   workflow_dispatch: {}    # ruční spuštění tlačítkem Run workflow
 
 permissions:
@@ -22,12 +23,12 @@ jobs:
     env:
       ECOMAIL_API_KEY: ${{ secrets.ECOMAIL_API_KEY }}
       ECOMAIL_FEED_ID: ${{ secrets.ECOMAIL_FEED_ID }}
+      ECOMAIL_FEED_ID_ZENY: ${{ secrets.ECOMAIL_FEED_ID_ZENY }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Zkontrolovat sklad a vygenerovat lištu
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Hlavní lišta (banka.txt)
         run: |
           # v úterý ráno (plánovaný běh) se posune pořadí disků v bance
           if [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%u)" = "2" ]; then
@@ -36,22 +37,31 @@ jobs:
             python3 lista.py
           fi
 
+      - name: Lišta pro ženy (banka-zeny.txt)
+        if: hashFiles('banka-zeny.txt') != ''
+        run: python3 lista.py --banka banka-zeny.txt --vystup lista-zeny.xml --stav stav-zeny.json
+
       - name: Uložit změny
         id: commit
         run: |
           git config user.name "lista-bot"
           git config user.email "lista-bot@users.noreply.github.com"
           git add lista.xml stav.json banka.txt
-          if git diff --cached --quiet -- lista.xml; then
-            echo "zmena=ne" >> "$GITHUB_OUTPUT"
-          else
-            echo "zmena=ano" >> "$GITHUB_OUTPUT"
-          fi
+          [ -f lista-zeny.xml ] && git add lista-zeny.xml stav-zeny.json
+          zmena() { if [ -f "$1" ] && ! git diff --cached --quiet -- "$1"; then echo ano; else echo ne; fi; }
+          echo "hlavni=$(zmena lista.xml)" >> "$GITHUB_OUTPUT"
+          echo "zeny=$(zmena lista-zeny.xml)" >> "$GITHUB_OUTPUT"
           git diff --cached --quiet || { git commit -m "Lišta: aktualizace $(date +%F)"; git push; }
 
-      - name: Říct Ecomailu, ať si feed stáhne znovu
-        if: steps.commit.outputs.zmena == 'ano' && env.ECOMAIL_API_KEY != ''
+      - name: Říct Ecomailu, ať si feedy stáhne znovu
+        if: (steps.commit.outputs.hlavni == 'ano' || steps.commit.outputs.zeny == 'ano') && env.ECOMAIL_API_KEY != ''
         run: |
           sleep 330   # GitHub drží starou verzi souboru až 5 minut v mezipaměti
-          curl -sS -H "key: $ECOMAIL_API_KEY" -H "Content-Type: application/json" \
-            "https://api2.ecomailapp.cz/data-feeds/$ECOMAIL_FEED_ID/refresh" || true
+          obnov() {
+            echo "Feed $1:"
+            curl -sS -H "key: $ECOMAIL_API_KEY" -H "Content-Type: application/json" \
+              "https://api2.ecomailapp.cz/data-feeds/$1/refresh" || true
+            echo
+          }
+          if [ "${{ steps.commit.outputs.hlavni }}" = "ano" ] && [ -n "$ECOMAIL_FEED_ID" ]; then obnov "$ECOMAIL_FEED_ID"; fi
+          if [ "${{ steps.commit.outputs.zeny }}" = "ano" ] && [ -n "$ECOMAIL_FEED_ID_ZENY" ]; then obnov "$ECOMAIL_FEED_ID_ZENY"; fi
