@@ -15,7 +15,6 @@ Nadpis: Tipy od nás
 Rotace: ano
 
 [Pro každého]
-https://www.prodiscgolf.cz/star-mako3
 https://www.prodiscgolf.cz/neo-origin
 https://www.prodiscgolf.cz/champion-mako3
 https://www.prodiscgolf.cz/hdgt-lux-origin
@@ -29,10 +28,10 @@ https://www.prodiscgolf.cz/gold-diamond
 https://www.prodiscgolf.cz/opto-diamond
 https://www.prodiscgolf.cz/paige-pierce-esp-passion
 https://www.prodiscgolf.cz/project-lab-coat-neutron-crave | Neutron Crave
+https://www.prodiscgolf.cz/star-mako3
 
 
 [Pro zkušenější]
-https://www.prodiscgolf.cz/simon-lizotte-halloween-2026-eclipse-proton-20-aspect | Simon Lizotte Eclipse Proton 2.0 Aspect
 https://www.prodiscgolf.cz/gannon-buhr-2026-premier-q-line-cloud-breaker | Gannon Buhr Q-line Cloud Breaker
 https://www.prodiscgolf.cz/calvin-heimburg-usdgc-2026-duo-destroyer | Calvin Heimburg Duo Destroyer
 https://www.prodiscgolf.cz/peacekeeper-horizon-c-line-fd2
@@ -43,3 +42,4 @@ https://www.prodiscgolf.cz/project-lab-coat-neutron-bokeh | Neutron Bokeh
 https://www.prodiscgolf.cz/ricky-wysocki-2026-special-blend-hallux | Ricky Wysocki Special Blend Hallux
 https://www.prodiscgolf.cz/ezra-aderhold-2026-special-blend-nuke | Ezra Aderhold Special Blend Nuke
 https://www.prodiscgolf.cz/european-open-2026-prototype-swirl-s-line-dd4 | Prototype Swirl S-line DD4
+https://www.prodiscgolf.cz/simon-lizotte-halloween-2026-eclipse-proton-20-aspect | Simon Lizotte Eclipse Proton 2.0 Aspect

@@ -1,17 +1,19 @@
 {
   "vyber": {
     "Pro každého": {
-      "banka_url": "https://www.prodiscgolf.cz/star-mako3",
-      "varianta_id": "118960",
-      "nazev": "Innova Star Mako3 173g Žlutá",
-      "url": "https://www.prodiscgolf.cz/star-mako3/118960"
+      "banka_url": "https://www.prodiscgolf.cz/neo-origin",
+      "varianta_id": "117101",
+      "nazev": "Discmania Neo Origin 172g Modrá",
+      "url": "https://www.prodiscgolf.cz/neo-origin/117101"
     },
     "Pro zkušenější": {
-      "banka_url": "https://www.prodiscgolf.cz/simon-lizotte-halloween-2026-eclipse-proton-20-aspect",
-      "varianta_id": "138499",
-      "nazev": "Axiom Discs Simon Lizotte Halloween 2026 Eclipse Proton 2.0 Aspect 174g Bílá",
-      "url": "https://www.prodiscgolf.cz/simon-lizotte-halloween-2026-eclipse-proton-20-aspect/138499"
+      "banka_url": "https://www.prodiscgolf.cz/gannon-buhr-2026-premier-q-line-cloud-breaker",
+      "varianta_id": "136827",
+      "nazev": "Discmania Gannon Buhr 2026 Premier Q-line Cloud Breaker 169g Oranžová/Fialová",
+      "url": "https://www.prodiscgolf.cz/gannon-buhr-2026-premier-q-line-cloud-breaker/136827"
     }
   },
-  "varovani": []
+  "varovani": [
+    "Odkaz v bance nenalezen ve feedu e-shopu: https://www.prodiscgolf.cz/special-edition-neutron-control"
+  ]
 }
