@@ -100,12 +100,27 @@ def zakladni_url(url):
 
 # ---------- feed ----------
 
-def stahni_feed(cesta=None):
+def stahni_feed(cesta=None, pokusy=4):
+    """Stáhne feed e-shopu. Když web neodpoví, zkusí to znovu (po 1, 2 a 4 minutách)."""
     if cesta:
         return open(cesta, "rb").read()
-    req = urllib.request.Request(FEED_URL, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        return r.read()
+    import time
+    for pokus in range(1, pokusy + 1):
+        try:
+            req = urllib.request.Request(FEED_URL, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=180) as r:
+                data = r.read()
+            if b"SHOPITEM" not in data:
+                raise ValueError(f"feed neobsahuje produkty ({len(data)} B)")
+            return data
+        except Exception as chyba:
+            print(f"Feed se nepodařilo stáhnout (pokus {pokus}/{pokusy}): {chyba}", flush=True)
+            if pokus == pokusy:
+                raise SystemExit(
+                    "Feed e-shopu neodpověděl ani na opakovaný pokus. Lišta v Ecomailu zůstává "
+                    "z minulého běhu, nic se nerozbilo. Zkus později Run workflow."
+                )
+            time.sleep(60 * 2 ** (pokus - 1))
 
 
 def text(el, *tagy):
