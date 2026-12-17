@@ -20,13 +20,14 @@ concurrency:
 jobs:
   lista:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       ECOMAIL_API_KEY: ${{ secrets.ECOMAIL_API_KEY }}
       ECOMAIL_FEED_ID: ${{ secrets.ECOMAIL_FEED_ID }}
       ECOMAIL_FEED_ID_ZENY: ${{ secrets.ECOMAIL_FEED_ID_ZENY }}
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Hlavní lišta (banka.txt)
         run: |
@@ -38,11 +39,12 @@ jobs:
           fi
 
       - name: Lišta pro ženy (banka-zeny.txt)
-        if: hashFiles('banka-zeny.txt') != ''
+        if: ${{ !cancelled() && hashFiles('banka-zeny.txt') != '' }}
         run: python3 lista.py --banka banka-zeny.txt --vystup lista-zeny.xml --stav stav-zeny.json
 
       - name: Uložit změny
         id: commit
+        if: ${{ !cancelled() }}
         run: |
           git config user.name "lista-bot"
           git config user.email "lista-bot@users.noreply.github.com"
@@ -54,7 +56,7 @@ jobs:
           git diff --cached --quiet || { git commit -m "Lišta: aktualizace $(date +%F)"; git push; }
 
       - name: Říct Ecomailu, ať si feedy stáhne znovu
-        if: (steps.commit.outputs.hlavni == 'ano' || steps.commit.outputs.zeny == 'ano') && env.ECOMAIL_API_KEY != ''
+        if: ${{ !cancelled() && (steps.commit.outputs.hlavni == 'ano' || steps.commit.outputs.zeny == 'ano') && env.ECOMAIL_API_KEY != '' }}
         run: |
           sleep 330   # GitHub drží starou verzi souboru až 5 minut v mezipaměti
           obnov() {
